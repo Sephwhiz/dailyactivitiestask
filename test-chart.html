@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chart Test</title>
+  <!-- Load Chart.js from internet (needs connection) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { 
+      font-family: sans-serif; 
+      padding: 20px; 
+      background: #f4f4f9; 
+    }
+    .chart-box {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+
+  <h2 style="text-align:center">📊 My First Chart</h2>
+  
+  <div class="chart-box">
+    <canvas id="myChart"></canvas>
+  </div>
+
+  <script>
+    // Simple chart code
+    const ctx = document.getElementById('myChart').getContext('2d');
+    
+    new Chart(ctx, {
+      type: 'bar', // Try: 'bar', 'line', 'pie', 'doughnut'
+      data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+        datasets: [{
+          label: 'Tasks Done',
+          data: [3, 5, 2, 6, 4], // Your numbers here
+          backgroundColor: [
+            '#4CAF50', '#2196F3', '#FF9800', '#9C27B0', '#F44336'
+          ],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>

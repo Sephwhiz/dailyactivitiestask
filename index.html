@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <nav class="top-nav">
+    <div class="nav-brand">📋 DailyTracker</div>
+    <div class="nav-links">
+      <a href="#" class="nav-item active" data-target="home-page">
+        <i class="fas fa-home"></i>
+        <span>Home</span>
+      </a>
+      <a href="#" class="nav-item" data-target="daily-page">
+        <i class="fas fa-list-check"></i>
+        <span>Daily</span>
+      </a>
+      <a href="#" class="nav-item" data-target="calendar-page">
+        <i class="fas fa-calendar"></i>
+        <span>Calendar</span>
+      </a>
+      <a href="#" class="nav-item" data-target="stats-page">
+        <i class="fas fa-chart-bar"></i>
+        <span>Stats</span>
+      </a>
+      <a href="#" class="nav-item" data-target="tasks-page">
+        <i class="fas fa-folder"></i>
+        <span>Tasks</span>
+      </a>
+      <a href="#" class="nav-item" data-target="settings-page">
+        <i class="fas fa-cog"></i>
+        <span>Settings</span>
+      </a>
+      <button class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon"></i>
+      </button>
+    </div>
+  </nav>
+
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="container">
+    <!-- === SETTINGS PAGE (Add this if not exists) === -->
+<section id="settings-page" class="page">
+  <header>
+    <h1>⚙️ Settings</h1>
+    <p>Customize your tracker</p>
+  </header>
+
+  <!-- Notification Settings -->
+  <div class="card">
+    <h3>🔔 Notifications</h3>
+    
+    <label class="toggle-switch">
+      <input type="checkbox" id="notify-toggle">
+      <span class="toggle-slider"></span>
+      <span>Enable reminders</span>
+    </label>
+    
+    <p style="font-size:12px;color:var(--text-secondary);margin:10px 0">
+      Get notified 1 hour before tasks start
+    </p>
+    
+    <!-- Add this after the Quiet Hours toggle -->
+    <label class="toggle-switch">
+      <input type="checkbox" id="auto-start-toggle">
+      <span class="toggle-slider"></span>
+      <span>Auto-start timers at scheduled time</span>
+    </label>
+    <p style="font-size:11px;color:var(--text-secondary);margin-top:5px">
+        Timers start automatically when task time arrives
+    </p>
+
+    <label class="toggle-switch">
+      <input type="checkbox" id="quiet-hours-toggle" checked>
+      <span class="toggle-slider"></span>
+      <span>Quiet hours (10pm - 6am)</span>
+    </label>
+    
+    <button class="btn-small" id="test-notify-btn" style="margin-top:15px">
+      🔔 Test Notification
+    </button>
+  </div>
+
+  <!-- Theme Settings -->
+  <div class="card">
+    <h3>🎨 Appearance</h3>
+    <p>Use the 🌙/☀️ button in the top bar to switch themes</p>
+  </div>
+
+  <!-- Data Settings -->
+  <div class="card">
+    <h3>💾 Data</h3>
+    <button class="btn-small" id="clear-data-btn" style="background:#f44336">
+      🗑️ Clear All Data
+    </button>
+    <p style="font-size:11px;color:var(--text-secondary);margin-top:8px">
+      This will delete all tasks and settings
+    </p>
+  </div>
+</section>
+    <!-- === HOME PAGE === -->
+    <section id="home-page" class="page active">
+      <header>
+        <h1 id="greeting">👋 Good Morning!</h1>
+        <p id="date-display">Loading date...</p>
+      </header>
+
+      <div class="card">
+        <h3>Today's Progress</h3>
+        <div class="progress-bar">
+          <div class="fill" style="width: 60%;"></div>
+        </div>
+        <p>3 / 5 Tasks Done</p>
+      </div>
+
+      <div class="card highlight">
+        <h3>⏰ Next Up</h3>
+        <p id="home-next-task">No pending tasks</p>
+        <button class="btn-small" id="home-start-timer" style="display:none">Start Timer</button>
+      </div>
+
+      <div class="card">
+        <h3>📅 Today's Schedule</h3>
+        <div id="today-schedule-list">
+          <!-- Tasks will be inserted here by JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- === DAILY TASK PAGE === -->
+    <section id="daily-page" class="page">
+      <header>
+        <h1>📝 Daily Planner</h1>
+        <p>Plan your hourly tasks</p>
+      </header>
+
+      <div class="card">
+        <h3>Add New Task</h3>
+        <form id="task-form">
+  <input type="text" id="task-name" placeholder="Task Name (e.g., Study Java)" required>
+  
+  <!-- Date & Time -->
+  <div class="form-row">
+    <input type="date" id="task-date" required>
+    <input type="time" id="task-time" required>
+  </div>
+  
+  <!-- Duration & Category -->
+  <div class="form-row">
+    <input type="number" id="task-duration" placeholder="Duration (min)" required>
+    <select id="task-category">
+      <option value="School">School</option>
+      <option value="Business">Coffee Cart</option>
+      <option value="Freelance">Freelance</option>
+      <option value="Personal">Personal</option>
+    </select>
+  </div>
+  
+    <!-- Recurring Task Option -->
+  <div class="form-row" style="margin-top: 10px;">
+    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+      <input type="checkbox" id="task-recurring" style="width: 18px; height: 18px;">
+      <span style="font-size: 14px;">🔁 Recurring Task</span>
+    </label>
+  </div>
+
+  <div id="recurring-options" style="display: none; margin-top: 10px; padding: 10px; background: var(--bg-primary); border-radius: 8px;">
+    <div class="form-row">
+      <select id="task-recurrence-day" style="flex: 1; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
+        <option value="1">Every Monday</option>
+        <option value="2">Every Tuesday</option>
+        <option value="3">Every Wednesday</option>
+        <option value="4">Every Thursday</option>
+        <option value="5">Every Friday</option>
+        <option value="6">Every Saturday</option>
+        <option value="0">Every Sunday</option>
+      </select>
+    </div>
+    
+    <div class="form-row" style="margin-top: 8px;">
+      <input type="date" id="task-recurrence-end" placeholder="End Date" style="flex: 1; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px;">
+    </div>
+    
+    <small style="color: var(--text-secondary); font-size: 11px;">When does this recurring task end?</small>
+  </div>
+
+  <button type="submit" class="btn-small" style="width:100%">Add Task</button>
+</form>
+      </div>
+
+      <div id="task-list">
+        <!-- Tasks will appear here dynamically -->
+        <div class="card task-item">
+          <div class="task-header">
+            <span class="task-time">08:00 AM</span>
+            <span class="task-category">School</span>
+          </div>
+          <h4>IPT 101 - Lab</h4>
+          <p>Estimated: 180 mins</p>
+          <button class="btn-small btn-done">Mark Done</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- === PLACEHOLDER PAGES (For now) === -->
+    <!-- === CALENDAR PAGE === -->
+<section id="calendar-page" class="page">
+  <header>
+    <h1>📅 Calendar</h1>
+    <p>View tasks by date</p>
+  </header>
+
+  <!-- Month Navigation -->
+  <div class="card calendar-nav">
+    <button class="cal-btn" id="prev-month">◀ Prev</button>
+    <h3 id="current-month">March 2026</h3>
+    <button class="cal-btn" id="next-month">Next ▶</button>
+  </div>
+
+  <!-- Calendar Grid -->
+  <div class="card calendar-grid">
+    <div class="cal-days-header">
+      <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+    </div>
+    <div id="cal-days" class="cal-days"></div>
+  </div>
+
+  <!-- Selected Day Tasks -->
+  <div class="card" id="selected-day-tasks">
+    <h4 id="selected-date-title">Select a date</h4>
+    <div id="selected-day-list"></div>
+  </div>
+</section>
+    <!-- === STATS PAGE === -->
+<section id="stats-page" class="page">
+  <header>
+    <h1>📊 Progress Stats</h1>
+    <p>Track your productivity</p>
+  </header>
+
+  <!-- Completion Rate -->
+  <div class="card highlight">
+    <h3>🎯 Completion Rate</h3>
+    <div class="stat-big" id="completion-rate">0%</div>
+    <p>Tasks completed</p>
+  </div>
+
+  <!-- Chart 1: Estimated vs Actual -->
+  <div class="card">
+    <h3>⏱️ Estimated vs Actual (Minutes)</h3>
+    <div style="position: relative; height: 300px; min-height: 250px;">
+    <canvas id="timeChart" height="200"></canvas>
+  </div>
+
+<!-- Time Period Filter -->
+<div class="card">
+  <div class="period-filter">
+    <button class="period-btn active" data-period="week">This Week</button>
+    <button class="period-btn" data-period="month">This Month</button>
+    <button class="period-btn" data-period="year">This Year</button>
+    <button class="period-btn" data-period="all">All Time</button>
+  </div>
+</div>
+
+  <!-- Chart 2: Tasks by Category -->
+
+  <div class="card">
+    <h3>📂 Time by Category</h3>
+    <div style="position: relative; height: 300px; min-height: 250px;">
+    <canvas id="categoryChart" height="200"></canvas>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="card">
+    <h3>📈 Quick Summary</h3>
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-number" id="total-tasks">0</div>
+        <div class="stat-label">Total Tasks</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="completed-tasks">0</div>
+        <div class="stat-label">Completed</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="avg-time">0m</div>
+        <div class="stat-label">Avg Time/Task</div>
+      </div>
+    </div>
+  </div>
+</section>
+    <!-- === TASKS PAGE === -->
+<section id="tasks-page" class="page">
+  <header>
+    <h1>🗂️ All Tasks</h1>
+    <p>View & filter your tasks</p>
+  </header>
+
+  <!-- Search & Filter Bar -->
+  <div class="card">
+    <input type="text" id="tasks-search" placeholder="🔍 Search tasks..." class="search-input">
+    <div class="filter-chips">
+      <button class="filter-chip active" data-filter="all">All</button>
+      <button class="filter-chip" data-filter="pending">Pending</button>
+      <button class="filter-chip" data-filter="done">Done</button>
+      <button class="filter-chip" data-filter="school">School</button>
+      <button class="filter-chip" data-filter="business">Business</button>
+    </div>
+  </div>
+
+  <!-- Tasks List Container -->
+  <div id="all-tasks-list">
+    <!-- Tasks will be inserted here by JavaScript -->
+  </div>
+</section>
+
+  </main>
+
+  <!-- FLOATING ADD BUTTON (Only shows on Home/Daily) -->
+  <button class="floating-btn" id="floating-add">+</button>
+
+  <script src="script.js"></script>
+</body>
+</html>
